@@ -1,0 +1,80 @@
+---
+interface Props {
+	title: string;
+	date: string;
+	description: string;
+	image: string;
+	imageAlt?: string;
+	href: string;
+	imagePosition?: 'left' | 'right';
+	tags?: string[];
+}
+
+const {
+	title,
+	date,
+	description,
+	image,
+	imageAlt = title,
+	href,
+	imagePosition = 'left',
+	tags = [],
+} = Astro.props;
+
+const isImageRight = imagePosition === 'right';
+---
+
+<a
+	href={href}
+	class="group block w-full rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-xs transition-all duration-200 hover:border-slate-400 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2"
+>
+	<div
+		class:list={[
+			'flex flex-col md:flex-row items-stretch gap-6 md:gap-8',
+			isImageRight && 'md:flex-row-reverse',
+		]}
+	>
+		<!-- Project Thumbnail -->
+		<div class="w-full md:w-72 lg:w-80 shrink-0 overflow-hidden rounded-xl bg-slate-100 border border-slate-200/80 aspect-4/3">
+			<img
+				src={image}
+				alt={imageAlt}
+				loading="lazy"
+				class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+			/>
+		</div>
+
+		<!-- Project Details (Title & Dates + Short Description) -->
+		<div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-center py-1">
+			<!-- Title & Dates -->
+			<div class="lg:col-span-5 flex flex-col justify-center">
+				<h3 class="text-xl sm:text-2xl font-bold text-slate-900 group-hover:text-blue-700 transition-colors">
+					{title}
+				</h3>
+				<p class="mt-1.5 text-sm font-medium text-slate-500">
+					{date}
+				</p>
+				{tags.length > 0 && (
+					<div class="mt-3 flex flex-wrap gap-1.5">
+						{tags.map((tag) => (
+							<span class="inline-block rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+								{tag}
+							</span>
+						))}
+					</div>
+				)}
+			</div>
+
+			<!-- Short Description -->
+			<div class="lg:col-span-7 flex flex-col justify-center">
+				<p class="text-slate-600 leading-relaxed text-sm sm:text-base">
+					{description}
+				</p>
+				<span class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 group-hover:translate-x-1 transition-transform">
+					View project
+					<span aria-hidden="true">&rarr;</span>
+				</span>
+			</div>
+		</div>
+	</div>
+</a>

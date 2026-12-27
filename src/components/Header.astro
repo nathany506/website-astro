@@ -1,0 +1,57 @@
+---
+const currentPath = Astro.url.pathname;
+
+const navLinks = [
+	{ label: 'About Me', href: '/' },
+	{ label: 'Projects', href: '/projects' },
+	{ label: 'Resume', href: '/resume' },
+];
+
+const isActive = (href: string) => {
+	if (href === '/') {
+		return currentPath === '/' || currentPath === '/index.html';
+	}
+	return currentPath.startsWith(href);
+};
+---
+
+<header class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-y border-slate-200 shadow-xs">
+	<nav
+		aria-label="Primary Navigation"
+		class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-4"
+	>
+		<!-- Left Navigation Links -->
+		<div class="flex items-center gap-6 sm:gap-10">
+			{navLinks.map((link) => (
+				<a
+					href={link.href}
+					aria-current={isActive(link.href) ? 'page' : undefined}
+					class:list={[
+						'text-sm sm:text-base font-medium transition-colors py-1 border-b-2',
+						isActive(link.href)
+							? 'text-slate-950 border-slate-900'
+							: 'text-slate-600 border-transparent hover:text-slate-950 hover:border-slate-300',
+					]}
+				>
+					{link.label}
+				</a>
+			))}
+		</div>
+
+		<!-- Right Action Link -->
+		<div>
+			<a
+				href="/contact"
+				aria-current={isActive('/contact') ? 'page' : undefined}
+				class:list={[
+					'inline-flex items-center rounded-lg px-4 py-2 text-sm sm:text-base font-medium transition-colors',
+					isActive('/contact')
+						? 'bg-slate-900 text-white'
+						: 'text-slate-800 border border-slate-300 hover:bg-slate-900 hover:text-white hover:border-slate-900',
+				]}
+			>
+				Contact Me
+			</a>
+		</div>
+	</nav>
+</header>

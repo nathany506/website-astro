@@ -1,0 +1,51 @@
+---
+// Update your personal contact links below
+const email = 'your.email@example.com';
+const phone = '(000) 000-0000';
+const linkedinUrl = 'https://www.linkedin.com/in/your-profile';
+const githubUrl = 'https://github.com/your-username';
+---
+
+<footer class="mt-auto w-full bg-slate-900 text-slate-300 border-t border-slate-800">
+	<div class="max-w-6xl mx-auto px-6 py-8 flex flex-col md:flex-row items-center justify-between gap-4 text-sm">
+		<!-- Copyright -->
+		<p class="font-medium text-slate-100">
+			2026 &copy; Nathan Yang
+		</p>
+
+		<!-- Contact & Social Links -->
+		<div class="flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
+			<a
+				href={`mailto:${email}`}
+				class="hover:text-white transition-colors"
+			>
+				<span class="text-slate-400">Email:</span> {email}
+			</a>
+
+			<a
+				href={`tel:${phone.replace(/[^0-9+]/g, '')}`}
+				class="hover:text-white transition-colors"
+			>
+				<span class="text-slate-400">Phone:</span> {phone}
+			</a>
+
+			<a
+				href={linkedinUrl}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="hover:text-white transition-colors underline decoration-slate-600 underline-offset-4 hover:decoration-white"
+			>
+				LinkedIn
+			</a>
+
+			<a
+				href={githubUrl}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="hover:text-white transition-colors underline decoration-slate-600 underline-offset-4 hover:decoration-white"
+			>
+				GitHub
+			</a>
+		</div>
+	</div>
+</footer>

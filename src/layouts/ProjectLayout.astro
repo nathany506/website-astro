@@ -1,0 +1,105 @@
+---
+import Layout from './Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface ProjectFrontmatter {
+	title: string;
+	date?: string;
+	category?: string;
+	summary?: string;
+	heroImage?: string;
+	heroAlt?: string;
+	tags?: string[];
+}
+
+interface Props {
+	frontmatter?: ProjectFrontmatter;
+	title?: string;
+	date?: string;
+	category?: string;
+	summary?: string;
+	heroImage?: string;
+	heroAlt?: string;
+	tags?: string[];
+}
+
+// Supports both Markdown frontmatter (`layout: ../../layouts/ProjectLayout.astro`)
+// and direct Astro component props.
+const data = Astro.props.frontmatter ?? Astro.props;
+const title = data.title ?? 'Untitled Project';
+const date = data.date;
+const category = data.category;
+const summary = data.summary;
+const heroImage = data.heroImage;
+const heroAlt = data.heroAlt ?? title;
+const tags = data.tags ?? [];
+
+const categorySlug = category ? category.toLowerCase() : '';
+---
+
+<Layout title={`${title} | Nathan Yang`} description={summary}>
+	<Header />
+
+	<main class="flex-1 w-full max-w-4xl mx-auto px-6 py-10 sm:py-14">
+		<!-- Breadcrumb / Back Link -->
+		<div class="mb-8">
+			<a
+				href={categorySlug ? `/projects#${categorySlug}` : '/projects'}
+				class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-950 transition-colors"
+			>
+				<span aria-hidden="true">&larr;</span>
+				Back to {category ? `${category} Projects` : 'Projects'}
+			</a>
+		</div>
+
+		<!-- Centered Project Title & Metadata (matching Page 3 sketch) -->
+		<header class="text-center max-w-2xl mx-auto">
+			{category && (
+				<span class="inline-block rounded-full bg-slate-200/80 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-slate-700">
+					{category}
+				</span>
+			)}
+
+			<h1 class="mt-3 text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-slate-950">
+				{title}
+			</h1>
+
+			{date && (
+				<p class="mt-3 text-base text-slate-500 font-medium">
+					{date}
+				</p>
+			)}
+
+			{tags.length > 0 && (
+				<div class="mt-4 flex flex-wrap justify-center gap-2">
+					{tags.map((tag) => (
+						<span class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700">
+							{tag}
+						</span>
+					))}
+				</div>
+			)}
+		</header>
+
+		<!-- Centered Hero Image -->
+		{heroImage && (
+			<figure class="mt-8 sm:mt-10">
+				<div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+					<img
+						src={heroImage}
+						alt={heroAlt}
+						class="w-full max-h-[520px] object-cover mx-auto"
+					/>
+				</div>
+			</figure>
+		)}
+
+		<!-- Markdown Content Body (Text & Inline Images) -->
+		<article class="project-prose mt-10 sm:mt-12">
+			<slot />
+		</article>
+	</main>
+
+	<Footer />
+</Layout>

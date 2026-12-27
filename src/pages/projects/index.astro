@@ -1,0 +1,141 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+
+interface ProjectFrontmatter {
+	title: string;
+	date: string;
+	category: 'Mechanical' | 'Electrical' | 'Computer' | 'Other';
+	summary: string;
+	heroImage: string;
+	heroAlt?: string;
+	tags?: string[];
+	order?: number;
+}
+
+interface MarkdownProject {
+	url: string;
+	frontmatter: ProjectFrontmatter;
+}
+
+// Automatically loads all Markdown files inside src/pages/projects/
+const projectModules = import.meta.glob<MarkdownProject>('./*.md', { eager: true });
+const allProjects = Object.values(projectModules).sort(
+	(a, b) => (a.frontmatter.order ?? 99) - (b.frontmatter.order ?? 99)
+);
+
+const sections = [
+	{
+		id: 'mechanical',
+		shortLabel: 'Mech',
+		heading: 'Mech Projects',
+		category: 'Mechanical' as const,
+	},
+	{
+		id: 'electrical',
+		shortLabel: 'Elec',
+		heading: 'Electrical Projects',
+		category: 'Electrical' as const,
+	},
+	{
+		id: 'computer',
+		shortLabel: 'Computer',
+		heading: 'Computer Projects',
+		category: 'Computer' as const,
+	},
+	{
+		id: 'other',
+		shortLabel: 'Other',
+		heading: 'Other Projects',
+		category: 'Other' as const,
+	},
+];
+---
+
+<Layout
+	title="Projects | Nathan Yang"
+	description="Mechanical, Electrical, Computer, and Other engineering projects by Nathan Yang."
+>
+	<!-- Projects Hero Banner with Category Quick-Jump Links (matching Page 2 sketch) -->
+	<section
+		class="relative w-full h-64 sm:h-80 flex flex-col items-center justify-center overflow-hidden bg-slate-900"
+	>
+		<img
+			src="/images/hero-projects.svg"
+			alt="Projects banner background"
+			class="absolute inset-0 w-full h-full object-cover"
+		/>
+		<div class="absolute inset-0 bg-slate-950/55"></div>
+
+		<div class="relative z-10 w-full max-w-4xl mx-auto px-6 flex flex-col items-center text-center">
+			<h1 class="text-4xl sm:text-5xl font-bold tracking-tight text-white drop-shadow-sm">
+				Projects
+			</h1>
+
+			<!-- Category Quick-Jump Row -->
+			<div class="mt-8 w-full flex flex-wrap items-center justify-center sm:justify-around gap-4 sm:gap-6">
+				{sections.map((section) => (
+					<a
+						href={`#${section.id}`}
+						class="rounded-full bg-white/10 backdrop-blur-xs border border-white/25 px-5 py-2 text-sm sm:text-base font-medium text-white transition-colors hover:bg-white hover:text-slate-900"
+					>
+						{section.shortLabel}
+					</a>
+				))}
+			</div>
+		</div>
+	</section>
+
+	<!-- Reusable Navigation Header -->
+	<Header />
+
+	<!-- Project Sections -->
+	<main class="flex-1 w-full max-w-6xl mx-auto px-6 py-12 sm:py-16 space-y-20">
+		{sections.map((section) => {
+			const projects = allProjects.filter(
+				(project) => project.frontmatter.category === section.category
+			);
+
+			return (
+				<section id={section.id} class="scroll-mt-24">
+					<div class="flex items-center justify-between border-b border-slate-200 pb-4 mb-8">
+						<h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+							{section.heading}
+						</h2>
+						<span class="text-sm font-medium text-slate-500">
+							{projects.length} {projects.length === 1 ? 'project' : 'projects'}
+						</span>
+					</div>
+
+					{projects.length > 0 ? (
+						<div class="space-y-6">
+							{projects.map((project, index) => (
+								<ProjectCard
+									title={project.frontmatter.title}
+									date={project.frontmatter.date}
+									description={project.frontmatter.summary}
+									image={project.frontmatter.heroImage}
+									imageAlt={project.frontmatter.heroAlt}
+									href={project.url}
+									imagePosition={index % 2 === 0 ? 'left' : 'right'}
+									tags={project.frontmatter.tags}
+								/>
+							))}
+						</div>
+					) : (
+						<p class="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-500">
+							No projects added to this category yet. Add a Markdown file in
+							<code class="mx-1 rounded bg-slate-100 px-1.5 py-0.5 text-xs">src/pages/projects/</code>
+							with <code class="mx-1 rounded bg-slate-100 px-1.5 py-0.5 text-xs">category: "{section.category}"</code>.
+						</p>
+					)}
+				</section>
+			);
+		})}
+	</main>
+
+	<!-- Reusable Footer -->
+	<Footer />
+</Layout>

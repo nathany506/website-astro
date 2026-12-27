@@ -1,15 +1,127 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
-import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+const projectCategories = [
+	{
+		name: 'Mechanical',
+		href: '/projects#mechanical',
+		image: '/images/project-mech-1.svg',
+		alt: 'Mechanical engineering project preview',
+	},
+	{
+		name: 'Electrical',
+		href: '/projects#electrical',
+		image: '/images/project-elec.svg',
+		alt: 'Electrical engineering project preview',
+	},
+	{
+		name: 'Computer',
+		href: '/projects#computer',
+		image: '/images/project-comp.svg',
+		alt: 'Computer engineering project preview',
+	},
+	{
+		name: 'Other',
+		href: '/projects#other',
+		image: '/images/project-other.svg',
+		alt: 'Other projects preview',
+	},
+];
 ---
-<html>
-	<head>
-	</head>	
-	<body>
-		<h1 class="bg-amber-50 text-2xl">Welcome to my website</h1>
 
-	</body>
+<Layout title="Nathan Yang | About Me">
+	<!-- Hero Banner (Background Photo + Centered Name) -->
+	<section
+		class="relative w-full h-64 sm:h-80 md:h-96 flex items-center justify-center overflow-hidden bg-slate-900"
+	>
+		<img
+			src="/images/hero-home.svg"
+			alt="Portfolio hero background"
+			class="absolute inset-0 w-full h-full object-cover"
+		/>
+		<div class="absolute inset-0 bg-slate-950/45"></div>
+		<div class="relative z-10 text-center px-6">
+			<h1 class="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white drop-shadow-sm">
+				Nathan Yang
+			</h1>
+		</div>
+	</section>
 
-</html>
+	<!-- Reusable Navigation Header -->
+	<Header />
 
+	<!-- Main Content -->
+	<main class="flex-1 w-full max-w-6xl mx-auto px-6 py-12 sm:py-16 space-y-16 sm:space-y-20">
+		<!-- About Me Section (Photo Left, Bio Right) -->
+		<section aria-labelledby="about-heading" class="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-start">
+			<!-- Photo of Myself -->
+			<div class="md:col-span-5">
+				<div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm aspect-4/5">
+					<img
+						src="/images/portrait-placeholder.svg"
+						alt="Photo of Nathan Yang"
+						class="w-full h-full object-cover"
+					/>
+				</div>
+			</div>
+
+			<!-- About Me Text Box -->
+			<div class="md:col-span-7 flex flex-col">
+				<h2
+					id="about-heading"
+					class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 mb-5"
+				>
+					About Me
+				</h2>
+				<div class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs space-y-4 text-slate-600 leading-relaxed text-base sm:text-lg">
+					<p>
+						[Replace this section with your personal introduction — for example, your engineering background, current studies or role, and what kind of systems you enjoy designing and building.]
+					</p>
+					<p>
+						[Add a second paragraph highlighting your hands-on experience across mechanical design, electronics, embedded software, or personal builds, along with what you are currently working on or looking for next.]
+					</p>
+				</div>
+			</div>
+		</section>
+
+		<!-- Featured Project Categories (2x2 Grid of Project Images) -->
+		<section aria-labelledby="projects-preview-heading">
+			<h2
+				id="projects-preview-heading"
+				class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 mb-8"
+			>
+				You can look at some of my projects here
+			</h2>
+
+			<div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+				{projectCategories.map((category) => (
+					<a
+						href={category.href}
+						class="group relative block overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 aspect-16/10 shadow-xs transition-all duration-300 hover:shadow-lg hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2"
+					>
+						<img
+							src={category.image}
+							alt={category.alt}
+							loading="lazy"
+							class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 opacity-85 group-hover:opacity-95"
+						/>
+						<div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/25 to-transparent"></div>
+						<div class="absolute inset-0 flex items-end justify-between p-6">
+							<span class="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+								{category.name}
+							</span>
+							<span class="inline-flex items-center gap-1 rounded-full bg-white/15 backdrop-blur-xs px-3.5 py-1.5 text-xs sm:text-sm font-medium text-white border border-white/25 transition-transform duration-200 group-hover:translate-x-1">
+								Explore &rarr;
+							</span>
+						</div>
+					</a>
+				))}
+			</div>
+		</section>
+	</main>
+
+	<!-- Reusable Footer -->
+	<Footer />
+</Layout>
