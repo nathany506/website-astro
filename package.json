@@ -13,7 +13,12 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
-    "astro": "^7.4.13",
-    "tailwind": "^4.0.0"
+    "astro": "^7.5.3",
+    "tailwindcss": "^4.3.5"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true,
+    "core-js@2.6.12": true,
+    "sharp@0.34.5": true
   }
 }
