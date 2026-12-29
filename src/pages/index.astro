@@ -3,30 +3,34 @@ import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
-const projectCategories = [
+const experienceSections = [
 	{
-		name: 'Mechanical',
-		href: '/projects#mechanical',
-		image: '/images/project-mech-1.svg',
-		alt: 'Mechanical engineering project preview',
+		name: 'Co-op',
+		subtitle: 'Industry & Internship Work',
+		href: '/projects#coop',
+		image: '/images/Co-op/Ontario Shipyards/WingTankRender Cropped.png',
+		alt: 'Co-op engineering projects preview',
 	},
 	{
-		name: 'Electrical',
-		href: '/projects#electrical',
-		image: '/images/project-elec.svg',
-		alt: 'Electrical engineering project preview',
+		name: 'Design Team',
+		subtitle: 'Student Engineering Teams',
+		href: '/projects#design-team',
+		image: '/images/Design Teams/Assembled modules.png',
+		alt: 'Design team engineering projects preview',
 	},
 	{
-		name: 'Computer',
-		href: '/projects#computer',
-		image: '/images/project-comp.svg',
-		alt: 'Computer engineering project preview',
+		name: 'Academic',
+		subtitle: 'Coursework & Labs',
+		href: '/projects#academic',
+		image: '/images/Academic/CAD Assembly.png',
+		alt: 'Academic engineering projects preview',
 	},
 	{
-		name: 'Other',
-		href: '/projects#other',
-		image: '/images/project-other.svg',
-		alt: 'Other projects preview',
+		name: 'Personal / Miscallaneous',
+		subtitle: 'Independent & Side Builds',
+		href: '/projects#personal',
+		image: '/images/Personal/final design.jpg',
+		alt: 'Personal engineering projects preview',
 	},
 ];
 
@@ -36,9 +40,9 @@ const profilePhotos = [
 	{ src: '/images/Pictures of me/Wedgemount Lake.jpeg', alt: 'Wedgemount Lake' },
 	{ src: '/images/Pictures of me/Overlord 1.jpeg', alt: 'Overlord Mountain 1' },
 	{ src: '/images/Pictures of me/Overlord 2.jpeg', alt: 'Overlord Mountain 2' },
+	{ src: '/images/Pictures of me/Overlord 3.jpeg', alt: 'Overlord Mountain 3' },
 	{ src: '/images/Pictures of me/Golden Ears.jpeg', alt: 'Golden Ears Mountain' },
 	{ src: '/images/Pictures of me/Rainbow Lake.jpeg', alt: 'Rainbow Lake' },
-
 ];
 ---
 
@@ -71,23 +75,23 @@ const profilePhotos = [
 			<div class="md:col-span-5">
 				<div class="overflow-hidden rounded-2xl border-8 border-sky-900 bg-white shadow-sm aspect-4/5 hover:border-sky-200 transition-all duration-300">
 					<button
-					id="profile-photo-btn"
-				type="button"
-				data-photos={JSON.stringify(profilePhotos)}
-				aria-label="Switch profile photo"
-				class="group relative w-full h-full overflow-hidden aspect-4/5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2"
->
-	<img
-		id="profile-photo-img"
-		src={profilePhotos[0].src}
-		alt={profilePhotos[0].alt}
-		class="w-full h-full object-cover transition-opacity duration-200"
-	/>
+						id="profile-photo-btn"
+						type="button"
+						data-photos={JSON.stringify(profilePhotos)}
+						aria-label="Switch profile photo"
+						class="group relative w-full h-full overflow-hidden aspect-4/5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2"
+					>
+						<img
+							id="profile-photo-img"
+							src={profilePhotos[0].src}
+							alt={profilePhotos[0].alt}
+							class="w-full h-full object-cover transition-opacity duration-200"
+						/>
 
-	<span class="absolute bottom-3 right-3 rounded-full bg-slate-950/65 px-3 py-1 text-xs font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">
-		Click for next photo
-	</span>
-</button>
+						<span class="absolute bottom-3 right-3 rounded-full bg-slate-950/65 px-3 py-1 text-xs font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">
+							Click for next photo
+						</span>
+					</button>
 				</div>
 			</div>
 
@@ -113,7 +117,7 @@ const profilePhotos = [
 			</div>
 		</section>
 
-		<!-- Featured Project Categories (2x2 Grid of Project Images) -->
+		<!-- Featured Experience Sections (2x2 Grid linking to /projects#<experience>) -->
 		<section aria-labelledby="projects-preview-heading">
 			<h2
 				id="projects-preview-heading"
@@ -123,22 +127,27 @@ const profilePhotos = [
 			</h2>
 
 			<div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-				{projectCategories.map((category) => (
+				{experienceSections.map((section) => (
 					<a
-						href={category.href}
+						href={section.href}
 						class="group relative block overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 aspect-16/10 shadow-xs transition-all duration-300 hover:shadow-lg hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2"
 					>
 						<img
-							src={category.image}
-							alt={category.alt}
+							src={section.image}
+							alt={section.alt}
 							loading="lazy"
 							class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 opacity-85 group-hover:opacity-95"
 						/>
-						<div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/25 to-transparent"></div>
+						<div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-transparent"></div>
 						<div class="absolute inset-0 flex items-end justify-between p-6">
-							<span class="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-								{category.name}
-							</span>
+							<div>
+								<span class="block text-2xl sm:text-3xl font-bold tracking-tight text-white">
+									{section.name}
+								</span>
+								<span class="mt-1 block text-xs sm:text-sm text-slate-200/90">
+									{section.subtitle}
+								</span>
+							</div>
 							<span class="inline-flex items-center gap-1 rounded-full bg-white/15 backdrop-blur-xs px-3.5 py-1.5 text-xs sm:text-sm font-medium text-white border border-white/25 transition-transform duration-200 group-hover:translate-x-1">
 								Explore &rarr;
 							</span>

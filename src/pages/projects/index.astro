@@ -1,13 +1,17 @@
 ---
+//Project page 
 import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 
+type ExperienceType = 'Co-op' | 'Design Team' | 'Personal' | 'Academic';
+
 interface ProjectFrontmatter {
 	title: string;
 	date: string;
-	category: 'Mechanical' | 'Electrical' | 'Computer' | 'Other';
+	experience?: ExperienceType;
+	category?: ExperienceType;
 	summary: string;
 	heroImage: string;
 	heroAlt?: string;
@@ -21,44 +25,62 @@ interface MarkdownProject {
 }
 
 // Automatically loads all Markdown files inside src/pages/projects/
-const projectModules = import.meta.glob<MarkdownProject>('./*.md', { eager: true });
+const projectModules = import.meta.glob<MarkdownProject>('./**/*.md', { eager: true });
 const allProjects = Object.values(projectModules).sort(
 	(a, b) => (a.frontmatter.order ?? 99) - (b.frontmatter.order ?? 99)
 );
 
-const sections = [
+const sections: {
+	id: string;
+	shortLabel: string;
+	heading: string;
+	experience: ExperienceType;
+}[] = [
 	{
-		id: 'mechanical',
-		shortLabel: 'Mech',
-		heading: 'Mech Projects',
-		category: 'Mechanical' as const,
+		id: 'coop',
+		shortLabel: 'Co-op',
+		heading: 'Co-op Experience',
+		experience: 'Co-op',
 	},
 	{
-		id: 'electrical',
-		shortLabel: 'Elec',
-		heading: 'Electrical Projects',
-		category: 'Electrical' as const,
+		id: 'design-team',
+		shortLabel: 'Design Team',
+		heading: 'Design Team',
+		experience: 'Design Team',
 	},
 	{
-		id: 'computer',
-		shortLabel: 'Computer',
-		heading: 'Computer Projects',
-		category: 'Computer' as const,
+		id: 'personal',
+		shortLabel: 'Personal',
+		heading: 'Personal Projects',
+		experience: 'Personal',
 	},
 	{
-		id: 'other',
-		shortLabel: 'Other',
-		heading: 'Other Projects',
-		category: 'Other' as const,
+		id: 'academic',
+		shortLabel: 'Academic',
+		heading: 'Academic Projects',
+		experience: 'Academic',
 	},
 ];
+
+// Collect all unique tags across projects (sorted alphabetically, keeping core disciplines first)
+const priorityTags = ['Mechanical', 'Electrical', 'Computer'];
+const uniqueTags = Array.from(
+	new Set(allProjects.flatMap((project) => project.frontmatter.tags ?? []))
+).sort((a, b) => {
+	const aIdx = priorityTags.indexOf(a);
+	const bIdx = priorityTags.indexOf(b);
+	if (aIdx !== -1 && bIdx !== -1) return aIdx - bIdx;
+	if (aIdx !== -1) return -1;
+	if (bIdx !== -1) return 1;
+	return a.localeCompare(b);
+});
 ---
 
 <Layout
 	title="Projects | Nathan Yang"
-	description="Mechanical, Electrical, Computer, and Other engineering projects by Nathan Yang."
+	description="Co-op, Design Team, Personal, and Academic engineering projects by Nathan Yang, filterable by technical tags."
 >
-	<!-- Projects Hero Banner with Category Quick-Jump Links (matching Page 2 sketch) -->
+	<!-- Projects Hero Banner with Experience Quick-Jump Links -->
 	<section
 		class="relative w-full h-64 sm:h-80 flex flex-col items-center justify-center overflow-hidden bg-slate-900"
 	>
@@ -74,8 +96,8 @@ const sections = [
 				Projects
 			</h1>
 
-			<!-- Category Quick-Jump Row -->
-			<div class="mt-8 w-full flex flex-wrap items-center justify-center sm:justify-around gap-4 sm:gap-6">
+			<!-- Experience Section Quick-Jump Row -->
+			<div class="mt-8 w-full flex flex-wrap items-center justify-center sm:justify-around gap-3 sm:gap-5">
 				{sections.map((section) => (
 					<a
 						href={`#${section.id}`}
@@ -91,51 +113,251 @@ const sections = [
 	<!-- Reusable Navigation Header -->
 	<Header />
 
-	<!-- Project Sections -->
-	<main class="flex-1 w-full max-w-6xl mx-auto px-6 py-12 sm:py-16 space-y-20">
-		{sections.map((section) => {
-			const projects = allProjects.filter(
-				(project) => project.frontmatter.category === section.category
-			);
-
-			return (
-				<section id={section.id} class="scroll-mt-24">
-					<div class="flex items-center justify-between border-b border-slate-200 pb-4 mb-8">
-						<h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-							{section.heading}
-						</h2>
-						<span class="text-sm font-medium text-slate-500">
-							{projects.length} {projects.length === 1 ? 'project' : 'projects'}
-						</span>
+	<!-- Main Content -->
+	<main class="flex-1 w-full max-w-6xl mx-auto px-6 py-10 sm:py-14 space-y-12 sm:space-y-16">
+		<!-- Interactive Tag Filter Bar -->
+		{uniqueTags.length > 0 && (
+			<section
+				aria-label="Filter projects by tag"
+				class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs"
+			>
+				<div class="flex flex-wrap items-center justify-between gap-3 mb-3.5">
+					<h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500">
+						Filter by Tag
+					</h2>
+					<div id="filter-status" class="hidden items-center gap-3 text-sm text-slate-600">
+						<span id="filter-status-text"></span>
+						<button
+							type="button"
+							id="clear-tag-filter"
+							class="font-medium text-blue-700 hover:text-blue-900 underline underline-offset-2 cursor-pointer"
+						>
+							Clear
+						</button>
 					</div>
+				</div>
 
-					{projects.length > 0 ? (
-						<div class="space-y-6">
-							{projects.map((project, index) => (
-								<ProjectCard
-									title={project.frontmatter.title}
-									date={project.frontmatter.date}
-									description={project.frontmatter.summary}
-									image={project.frontmatter.heroImage}
-									imageAlt={project.frontmatter.heroAlt}
-									href={project.url}
-									imagePosition={index % 2 === 0 ? 'left' : 'right'}
-									tags={project.frontmatter.tags}
-								/>
-							))}
+				<div class="flex flex-wrap gap-2" role="group" aria-label="Project tags">
+					<button
+						type="button"
+						data-filter-tag="all"
+						aria-pressed="true"
+						class="tag-filter-btn rounded-full border px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-colors cursor-pointer bg-slate-900 text-white border-slate-900"
+					>
+						All ({allProjects.length})
+					</button>
+					{uniqueTags.map((tag) => (
+						<button
+							type="button"
+							data-filter-tag={tag}
+							aria-pressed="false"
+							class="tag-filter-btn rounded-full border px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-colors cursor-pointer bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-400 hover:bg-slate-100"
+						>
+							{tag}
+						</button>
+					))}
+				</div>
+			</section>
+		)}
+
+		<!-- Empty Search State (shown only if a custom ?tag= has 0 matches) -->
+		<div
+			id="no-tag-matches"
+			class="hidden rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center space-y-3"
+		>
+			<p class="text-slate-700 font-medium">No projects match that tag yet.</p>
+			<button
+				type="button"
+				id="reset-empty-filter"
+				class="inline-flex items-center rounded-full bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 transition-colors cursor-pointer"
+			>
+				Show all projects
+			</button>
+		</div>
+
+		<!-- Experience Sections -->
+		<div class="space-y-16 sm:space-y-20">
+			{sections.map((section) => {
+				const projects = allProjects.filter(
+					(project) =>
+						(project.frontmatter.experience ?? project.frontmatter.category) === section.experience
+				);
+
+				return (
+					<section
+						id={section.id}
+						data-experience-section
+						class="scroll-mt-24"
+					>
+						<div class="flex items-center justify-between border-b border-slate-200 pb-4 mb-8">
+							<h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+								{section.heading}
+							</h2>
+							<span data-section-count class="text-sm font-medium text-slate-500">
+								{projects.length} {projects.length === 1 ? 'project' : 'projects'}
+							</span>
 						</div>
-					) : (
-						<p class="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-500">
-							No projects added to this category yet. Add a Markdown file in
-							<code class="mx-1 rounded bg-slate-100 px-1.5 py-0.5 text-xs">src/pages/projects/</code>
-							with <code class="mx-1 rounded bg-slate-100 px-1.5 py-0.5 text-xs">category: "{section.category}"</code>.
-						</p>
-					)}
-				</section>
-			);
-		})}
+
+						{projects.length > 0 ? (
+							<div class="space-y-6">
+								{projects.map((project, index) => (
+									<div
+										data-project-card
+										data-tags={JSON.stringify(project.frontmatter.tags ?? [])}
+									>
+										<ProjectCard
+											title={project.frontmatter.title}
+											date={project.frontmatter.date}
+											description={project.frontmatter.summary}
+											image={project.frontmatter.heroImage}
+											imageAlt={project.frontmatter.heroAlt}
+											href={project.url}
+											imagePosition={index % 2 === 0 ? 'left' : 'right'}
+											tags={project.frontmatter.tags}
+										/>
+									</div>
+								))}
+							</div>
+						) : (
+							<p class="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-500">
+								No projects added to this section yet. Add a Markdown file in
+								<code class="mx-1 rounded bg-slate-100 px-1.5 py-0.5 text-xs">src/pages/projects/</code>
+								with <code class="mx-1 rounded bg-slate-100 px-1.5 py-0.5 text-xs">experience: "{section.experience}"</code>.
+							</p>
+						)}
+					</section>
+				);
+			})}
+		</div>
 	</main>
 
 	<!-- Reusable Footer -->
 	<Footer />
+
+	<script>
+		const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-tag]'));
+		const projectCards = Array.from(document.querySelectorAll<HTMLElement>('[data-project-card]'));
+		const experienceSections = Array.from(document.querySelectorAll<HTMLElement>('[data-experience-section]'));
+		const filterStatus = document.getElementById('filter-status');
+		const filterStatusText = document.getElementById('filter-status-text');
+		const clearButton = document.getElementById('clear-tag-filter');
+		const resetEmptyButton = document.getElementById('reset-empty-filter');
+		const emptyState = document.getElementById('no-tag-matches');
+
+		const ACTIVE_CLASSES = ['bg-slate-900', 'text-white', 'border-slate-900'];
+		const INACTIVE_CLASSES = ['bg-slate-50', 'text-slate-700', 'border-slate-200', 'hover:border-slate-400', 'hover:bg-slate-100'];
+
+		let activeTag = 'all';
+
+		function applyTagFilter(selectedTag: string, updateUrl = true) {
+			activeTag = selectedTag;
+			const normalizedSelected = selectedTag.toLowerCase();
+
+			// Update button visual states
+			filterButtons.forEach((btn) => {
+				const btnTag = (btn.dataset.filterTag ?? 'all').toLowerCase();
+				const isActive = btnTag === normalizedSelected;
+				btn.setAttribute('aria-pressed', String(isActive));
+				if (isActive) {
+					btn.classList.remove(...INACTIVE_CLASSES);
+					btn.classList.add(...ACTIVE_CLASSES);
+				} else {
+					btn.classList.remove(...ACTIVE_CLASSES);
+					btn.classList.add(...INACTIVE_CLASSES);
+				}
+			});
+
+			let totalVisible = 0;
+
+			// Filter cards within each experience section
+			experienceSections.forEach((section) => {
+				const cards = Array.from(section.querySelectorAll<HTMLElement>('[data-project-card]'));
+				let sectionVisible = 0;
+
+				cards.forEach((card) => {
+					const tags: string[] = JSON.parse(card.dataset.tags ?? '[]');
+					const matches =
+						normalizedSelected === 'all' ||
+						tags.some((t) => t.toLowerCase() === normalizedSelected);
+
+					card.classList.toggle('hidden', !matches);
+					if (matches) {
+						sectionVisible += 1;
+						totalVisible += 1;
+					}
+				});
+
+				// Update section count label
+				const countEl = section.querySelector<HTMLElement>('[data-section-count]');
+				if (countEl) {
+					countEl.textContent = `${sectionVisible} ${sectionVisible === 1 ? 'project' : 'projects'}`;
+				}
+
+				// Hide empty sections when a specific tag filter is active
+				const hideSection = normalizedSelected !== 'all' && sectionVisible === 0;
+				section.classList.toggle('hidden', hideSection);
+			});
+
+			// Update status indicator and empty state
+			if (filterStatus && filterStatusText) {
+				if (normalizedSelected === 'all') {
+					filterStatus.classList.add('hidden');
+					filterStatus.classList.remove('flex');
+				} else {
+					filterStatusText.textContent = `Showing ${totalVisible} ${totalVisible === 1 ? 'project' : 'projects'} tagged "${selectedTag}"`;
+					filterStatus.classList.remove('hidden');
+					filterStatus.classList.add('flex');
+				}
+			}
+
+			if (emptyState) {
+				emptyState.classList.toggle('hidden', totalVisible > 0 || normalizedSelected === 'all');
+			}
+
+			// Keep URL query parameter in sync so links can be shared or bookmarked
+			if (updateUrl) {
+				const url = new URL(window.location.href);
+				if (normalizedSelected === 'all') {
+					url.searchParams.delete('tag');
+				} else {
+					url.searchParams.set('tag', selectedTag);
+				}
+				window.history.replaceState({}, '', url.toString());
+			}
+		}
+
+		// Filter bar button clicks
+		filterButtons.forEach((btn) => {
+			btn.addEventListener('click', () => {
+				const tag = btn.dataset.filterTag ?? 'all';
+				// Clicking an already-active tag resets back to All
+				if (tag.toLowerCase() === activeTag.toLowerCase() && tag !== 'all') {
+					applyTagFilter('all');
+				} else {
+					applyTagFilter(tag);
+				}
+			});
+		});
+
+		// Clicking a tag pill directly on a ProjectCard also filters by that tag
+		document.querySelectorAll<HTMLElement>('[data-card-tag]').forEach((tagEl) => {
+			tagEl.addEventListener('click', (event) => {
+				event.preventDefault();
+				event.stopPropagation();
+				const tag = tagEl.dataset.cardTag;
+				if (tag) {
+					applyTagFilter(tag);
+				}
+			});
+		});
+
+		clearButton?.addEventListener('click', () => applyTagFilter('all'));
+		resetEmptyButton?.addEventListener('click', () => applyTagFilter('all'));
+
+		// Apply initial filter if arriving via /projects?tag=...
+		const initialTag = new URLSearchParams(window.location.search).get('tag');
+		if (initialTag) {
+			applyTagFilter(initialTag, false);
+		}
+	</script>
 </Layout>

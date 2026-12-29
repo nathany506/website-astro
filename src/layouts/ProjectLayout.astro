@@ -6,6 +6,7 @@ import Footer from '../components/Footer.astro';
 interface ProjectFrontmatter {
 	title: string;
 	date?: string;
+	experience?: string;
 	category?: string;
 	summary?: string;
 	heroImage?: string;
@@ -17,6 +18,7 @@ interface Props {
 	frontmatter?: ProjectFrontmatter;
 	title?: string;
 	date?: string;
+	experience?: string;
 	category?: string;
 	summary?: string;
 	heroImage?: string;
@@ -29,13 +31,22 @@ interface Props {
 const data = Astro.props.frontmatter ?? Astro.props;
 const title = data.title ?? 'Untitled Project';
 const date = data.date;
-const category = data.category;
+const experience = data.experience ?? data.category;
 const summary = data.summary;
 const heroImage = data.heroImage;
 const heroAlt = data.heroAlt ?? title;
 const tags = data.tags ?? [];
 
-const categorySlug = category ? category.toLowerCase() : '';
+const sectionSlugMap: Record<string, string> = {
+	'co-op': 'coop',
+	'design team': 'design-team',
+	'personal': 'personal',
+	'academic': 'academic',
+};
+
+const experienceSlug = experience
+	? sectionSlugMap[experience.toLowerCase()] ?? experience.toLowerCase().replace(/\s+/g, '-')
+	: '';
 ---
 
 <Layout title={`${title} | Nathan Yang`} description={summary}>
@@ -45,20 +56,23 @@ const categorySlug = category ? category.toLowerCase() : '';
 		<!-- Breadcrumb / Back Link -->
 		<div class="mb-8">
 			<a
-				href={categorySlug ? `/projects#${categorySlug}` : '/projects'}
+				href={experienceSlug ? `/projects#${experienceSlug}` : '/projects'}
 				class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-950 transition-colors"
 			>
 				<span aria-hidden="true">&larr;</span>
-				Back to {category ? `${category} Projects` : 'Projects'}
+				Back to {experience ? `${experience} Projects` : 'Projects'}
 			</a>
 		</div>
 
-		<!-- Centered Project Title & Metadata (matching Page 3 sketch) -->
+		<!-- Centered Project Title & Metadata -->
 		<header class="text-center max-w-2xl mx-auto">
-			{category && (
-				<span class="inline-block rounded-full bg-slate-200/80 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-slate-700">
-					{category}
-				</span>
+			{experience && (
+				<a
+					href={experienceSlug ? `/projects#${experienceSlug}` : '/projects'}
+					class="inline-block rounded-full bg-slate-200/80 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-slate-700 hover:bg-slate-300/80 transition-colors"
+				>
+					{experience}
+				</a>
 			)}
 
 			<h1 class="mt-3 text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-slate-950">
@@ -74,16 +88,21 @@ const categorySlug = category ? category.toLowerCase() : '';
 			{tags.length > 0 && (
 				<div class="mt-4 flex flex-wrap justify-center gap-2">
 					{tags.map((tag) => (
-						<span class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700">
+						<a
+							href={`/projects?tag=${encodeURIComponent(tag)}`}
+							title={`View all ${tag} projects`}
+							class="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-slate-900 hover:bg-slate-900 hover:text-white"
+						>
 							{tag}
-						</span>
+						</a>
 					))}
 				</div>
 			)}
 		</header>
 
 		<!-- Centered Hero Image -->
-		{heroImage && (
+		 <!-- Personally I think this is unnecessary, but maybe useful on certain projects -->
+		<!-- {heroImage && (
 			<figure class="mt-8 sm:mt-10">
 				<div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
 					<img
@@ -93,7 +112,7 @@ const categorySlug = category ? category.toLowerCase() : '';
 					/>
 				</div>
 			</figure>
-		)}
+		)} -->
 
 		<!-- Markdown Content Body (Text & Inline Images) -->
 		<article class="project-prose mt-10 sm:mt-12">

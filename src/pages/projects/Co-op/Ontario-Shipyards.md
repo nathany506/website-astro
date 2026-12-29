@@ -1,0 +1,27 @@
+---
+layout: ../../../layouts/ProjectLayout.astro
+title: "Ontario Shipyards Co-op Projects"
+date: "May 2026 – Aug 2026"
+experience: "Co-op"
+summary: "Projects worked on during my co-op at Ontario Shipyards. Primarily worked on creating engineering drawings and CAD for the Canadian Coast Guard Ship Terry Fox (CCGS Terry Fox)"
+heroImage: "/images/Co-op/Ontario Shipyards/WingTankRender Cropped.png"
+heroAlt: "Ontario Shipyards Projects"
+tags: ["Mechanical", "CAD", "Drawings", "Welding"]
+order: 1
+---
+
+# Overview
+
+Over the summer I worked for Ontario Shipyards (now Seaspan Ontario Shipyards) at the St. Catharines ON location. I mainly worked with the engineering team and worked on a variety of projects, most of which relate to the retrofitting of the Canadian Coast Guard Ship Terry Fox. I was heavily involved with creating engineering drawings for production and installation along with making CAD models. Below are some of the various projects I worked on.
+
+## Design & Execution
+
+Describe your CAD modeling, tolerance analysis, supplier coordination, or prototyping workflow.
+
+![Engineering diagram or build photo placeholder](/images/project-detail-diagram.svg)
+
+## Results & Impact
+
+- Key metric, cost savings, or performance improvement #1
+- Key metric or test validation result #2
+- Takeaways from working on a production engineering team
