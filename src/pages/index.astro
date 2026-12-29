@@ -29,6 +29,17 @@ const projectCategories = [
 		alt: 'Other projects preview',
 	},
 ];
+
+const profilePhotos = [
+	{ src: '/images/Pictures of me/Tbog Photo.jpeg', alt: 'Tbog Photo' },
+	{ src: '/images/Pictures of me/Cathedral.jpeg', alt: 'Cathedral Mountain' },
+	{ src: '/images/Pictures of me/Wedgemount Lake.jpeg', alt: 'Wedgemount Lake' },
+	{ src: '/images/Pictures of me/Overlord 1.jpeg', alt: 'Overlord Mountain 1' },
+	{ src: '/images/Pictures of me/Overlord 2.jpeg', alt: 'Overlord Mountain 2' },
+	{ src: '/images/Pictures of me/Golden Ears.jpeg', alt: 'Golden Ears Mountain' },
+	{ src: '/images/Pictures of me/Rainbow Lake.jpeg', alt: 'Rainbow Lake' },
+
+];
 ---
 
 <Layout title="Nathan Yang | About Me">
@@ -37,8 +48,8 @@ const projectCategories = [
 		class="relative w-full h-64 sm:h-80 md:h-96 flex items-center justify-center overflow-hidden bg-slate-900"
 	>
 		<img
-			src="/images/hero-home.svg"
-			alt="Portfolio hero background"
+			src="/images/Background Photo.jpeg"
+			alt="Portfolio Background"
 			class="absolute inset-0 w-full h-full object-cover"
 		/>
 		<div class="absolute inset-0 bg-slate-950/45"></div>
@@ -58,12 +69,25 @@ const projectCategories = [
 		<section aria-labelledby="about-heading" class="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-start">
 			<!-- Photo of Myself -->
 			<div class="md:col-span-5">
-				<div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm aspect-4/5">
-					<img
-						src="/images/portrait-placeholder.svg"
-						alt="Photo of Nathan Yang"
-						class="w-full h-full object-cover"
-					/>
+				<div class="overflow-hidden rounded-2xl border-8 border-sky-900 bg-white shadow-sm aspect-4/5 hover:border-sky-200 transition-all duration-300">
+					<button
+					id="profile-photo-btn"
+				type="button"
+				data-photos={JSON.stringify(profilePhotos)}
+				aria-label="Switch profile photo"
+				class="group relative w-full h-full overflow-hidden aspect-4/5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2"
+>
+	<img
+		id="profile-photo-img"
+		src={profilePhotos[0].src}
+		alt={profilePhotos[0].alt}
+		class="w-full h-full object-cover transition-opacity duration-200"
+	/>
+
+	<span class="absolute bottom-3 right-3 rounded-full bg-slate-950/65 px-3 py-1 text-xs font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">
+		Click for next photo
+	</span>
+</button>
 				</div>
 			</div>
 
@@ -71,16 +95,19 @@ const projectCategories = [
 			<div class="md:col-span-7 flex flex-col">
 				<h2
 					id="about-heading"
-					class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 mb-5"
+					class="pt-1 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 mb-5"
 				>
 					About Me
 				</h2>
 				<div class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs space-y-4 text-slate-600 leading-relaxed text-base sm:text-lg">
 					<p>
-						[Replace this section with your personal introduction — for example, your engineering background, current studies or role, and what kind of systems you enjoy designing and building.]
+						<!-- [Replace this section with your personal introduction — for example, your engineering background, current studies or role, and what kind of systems you enjoy designing and building.] -->
+						Hi there! My name is Nathan and I am fourth year mechanical engineering student in the mechatronics program at the University of British Columbia. I'm passionate about designing and building mechanical, electrical and software systems and am interested in robotics, automation and other mechatronics systems. Feel free to take a look at some of the projects that I've worked and am currently working on. Projects range from mechanical design, electronics, embedded software and personal builds. If you have any questions or would like to connect, please reach out to me through the contact links below.
 					</p>
+					<!-- I'm currently on UBC ThunderBikes as the battery subteam lead where I have been developing the battery pack system for our electric motorcycle. -->
 					<p>
-						[Add a second paragraph highlighting your hands-on experience across mechanical design, electronics, embedded software, or personal builds, along with what you are currently working on or looking for next.]
+						<!-- [Add a second paragraph highlighting your hands-on experience across mechanical design, electronics, embedded software, or personal builds, along with what you are currently working on or looking for next.] -->
+						In addition to my engineering projects, I also enjoy doing things like hiking, biking, backpacking, skiing, snowboarding, cooking, reading and playing video games. Feel free to check out some of my other pages.
 					</p>
 				</div>
 			</div>
@@ -125,3 +152,25 @@ const projectCategories = [
 	<!-- Reusable Footer -->
 	<Footer />
 </Layout>
+
+<script>
+	const btn = document.getElementById('profile-photo-btn');
+	const img = document.getElementById('profile-photo-img') as HTMLImageElement | null;
+
+	if (btn && img) {
+		const photos = JSON.parse(btn.dataset.photos || '[]');
+		let currentIndex = 0;
+
+		// Preload the rest of the photos so switching feels instant
+		photos.slice(1).forEach((photo: { src: string }) => {
+			const preload = new Image();
+			preload.src = photo.src;
+		});
+
+		btn.addEventListener('click', () => {
+			currentIndex = (currentIndex + 1) % photos.length;
+			img.src = photos[currentIndex].src;
+			img.alt = photos[currentIndex].alt;
+		});
+	}
+</script>
