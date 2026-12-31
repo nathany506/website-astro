@@ -14,7 +14,11 @@ order: 1
 
 Over the summer I worked for Ontario Shipyards (now Seaspan Ontario Shipyards) at the St. Catharines ON location. I mainly worked with the engineering team and worked on a variety of projects, most of which relate to the retrofitting of the Canadian Coast Guard Ship Terry Fox. I was heavily involved with creating engineering drawings for production and installation along with making CAD models. Below are some of the various projects I worked on.
 
-## Design & Execution
+## Modelling of CCGS Terry Fox Ship Section
+
+As part of the retrofitting of the CCGS Terry Fox the engines of the vessel needed to be replaced with new ones. In order to install the new engines part of the ship needed to be cutout and lifted out of the drydock. 
+
+This cutout section would then be modified as the four new engines would take up a larger footprint compared to the previous engines which necessitates a modification of the cutout section to increase the size available. In addition, 
 
 Describe your CAD modeling, tolerance analysis, supplier coordination, or prototyping workflow.
 
