@@ -41,24 +41,32 @@ const sections: {
 		shortLabel: 'Co-op',
 		heading: 'Co-op Experience',
 		experience: 'Co-op',
+		singular: 'role',
+		plural: 'roles'
 	},
 	{
 		id: 'design-team',
 		shortLabel: 'Design Team',
 		heading: 'Design Team',
 		experience: 'Design Team',
+		singular: 'role',
+		plural: 'roles',
 	},
 	{
 		id: 'personal',
 		shortLabel: 'Personal',
 		heading: 'Personal Projects',
 		experience: 'Personal',
+		singular: 'project',
+		plural: 'projects',
 	},
 	{
 		id: 'academic',
 		shortLabel: 'Academic',
 		heading: 'Academic Projects',
 		experience: 'Academic',
+		singular: 'project',
+		plural: 'projects',
 	},
 ];
 
@@ -85,7 +93,7 @@ const uniqueTags = Array.from(
 		class="relative w-full h-64 sm:h-80 flex flex-col items-center justify-center overflow-hidden bg-slate-900"
 	>
 		<img
-			src="/images/hero-projects.svg"
+			src="/images/ProjectsTopImage.jpeg"
 			alt="Projects banner background"
 			class="absolute inset-0 w-full h-full object-cover"
 		/>
@@ -193,8 +201,8 @@ const uniqueTags = Array.from(
 							<h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
 								{section.heading}
 							</h2>
-							<span data-section-count class="text-sm font-medium text-slate-500">
-								{projects.length} {projects.length === 1 ? 'project' : 'projects'}
+							<span data-section-count data-singular={section.singular} data-plural={section.plural} class="text-sm font-medium text-slate-500">
+								{projects.length} {projects.length === 1 ? section.singular : section.plural}
 							</span>
 						</div>
 
@@ -290,7 +298,9 @@ const uniqueTags = Array.from(
 				// Update section count label
 				const countEl = section.querySelector<HTMLElement>('[data-section-count]');
 				if (countEl) {
-					countEl.textContent = `${sectionVisible} ${sectionVisible === 1 ? 'project' : 'projects'}`;
+					const singular = countEl.dataset.singular ?? 'item';
+					const plural = countEl.dataset.plural ?? 'items';
+					countEl.textContent = `${sectionVisible} ${sectionVisible === 1 ? singular : plural}`;
 				}
 
 				// Hide empty sections when a specific tag filter is active
@@ -304,7 +314,7 @@ const uniqueTags = Array.from(
 					filterStatus.classList.add('hidden');
 					filterStatus.classList.remove('flex');
 				} else {
-					filterStatusText.textContent = `Showing ${totalVisible} ${totalVisible === 1 ? 'project' : 'projects'} tagged "${selectedTag}"`;
+					filterStatusText.textContent = `Showing ${totalVisible} ${totalVisible === 1 ? 'item' : 'items'} tagged "${selectedTag}"`;
 					filterStatus.classList.remove('hidden');
 					filterStatus.classList.add('flex');
 				}

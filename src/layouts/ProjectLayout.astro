@@ -3,6 +3,12 @@ import Layout from './Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
+interface MarkdownHeading {
+	depth: number;
+	slug: string;
+	text: string;
+}
+
 interface ProjectFrontmatter {
 	title: string;
 	date?: string;
@@ -16,6 +22,7 @@ interface ProjectFrontmatter {
 
 interface Props {
 	frontmatter?: ProjectFrontmatter;
+	headings?: MarkdownHeading[];
 	title?: string;
 	date?: string;
 	experience?: string;
@@ -37,6 +44,12 @@ const heroImage = data.heroImage;
 const heroAlt = data.heroAlt ?? title;
 const tags = data.tags ?? [];
 
+// Astro automatically passes Markdown headings (h2, h3, etc.) to layout components
+const outlineHeadings = (Astro.props.headings ?? []).filter(
+	(h) => h.depth >= 2 && h.depth <= 3
+);
+const hasOutline = outlineHeadings.length > 0;
+
 const sectionSlugMap: Record<string, string> = {
 	'co-op': 'coop',
 	'design team': 'design-team',
@@ -44,81 +57,331 @@ const sectionSlugMap: Record<string, string> = {
 	'academic': 'academic',
 };
 
+const sectionLabelMap: Record<string, string> = {
+	'co-op': 'Co-op Experience',
+	'design team': 'Design Team',
+	'personal': 'Personal Projects',
+	'academic': 'Academic Projects',
+};
+
 const experienceSlug = experience
 	? sectionSlugMap[experience.toLowerCase()] ?? experience.toLowerCase().replace(/\s+/g, '-')
 	: '';
+
+const backHref = experienceSlug ? `/projects#${experienceSlug}` : '/projects';
+const backLabel = experience
+	? `Back to ${sectionLabelMap[experience.toLowerCase()] ?? experience}`
+	: 'Back to Projects';
 ---
 
 <Layout title={`${title} | Nathan Yang`} description={summary}>
 	<Header />
 
-	<main class="flex-1 w-full max-w-4xl mx-auto px-6 py-10 sm:py-14">
-		<!-- Breadcrumb / Back Link -->
-		<div class="mb-8">
-			<a
-				href={experienceSlug ? `/projects#${experienceSlug}` : '/projects'}
-				class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-950 transition-colors"
-			>
-				<span aria-hidden="true">&larr;</span>
-				Back to {experience ? `${experience} Projects` : 'Projects'}
-			</a>
-		</div>
-
-		<!-- Centered Project Title & Metadata -->
-		<header class="text-center max-w-2xl mx-auto">
-			{experience && (
-				<a
-					href={experienceSlug ? `/projects#${experienceSlug}` : '/projects'}
-					class="inline-block rounded-full bg-slate-200/80 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-slate-700 hover:bg-slate-300/80 transition-colors"
-				>
-					{experience}
-				</a>
-			)}
-
-			<h1 class="mt-3 text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-slate-950">
-				{title}
-			</h1>
-
-			{date && (
-				<p class="mt-3 text-base text-slate-500 font-medium">
-					{date}
-				</p>
-			)}
-
-			{tags.length > 0 && (
-				<div class="mt-4 flex flex-wrap justify-center gap-2">
-					{tags.map((tag) => (
-						<a
-							href={`/projects?tag=${encodeURIComponent(tag)}`}
-							title={`View all ${tag} projects`}
-							class="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-slate-900 hover:bg-slate-900 hover:text-white"
+	<!-- Sticky Project Sub-Bar attached directly below Header -->
+	<div class="sticky top-16 z-30 w-full bg-slate-50/95 backdrop-blur-md border-b border-slate-200">
+		<div class="max-w-7xl mx-auto px-4 sm:px-6 h-11 flex items-center justify-between gap-4">
+			<div class="flex items-center gap-3 min-w-0">
+				{hasOutline && (
+					<>
+						<button
+							id="outline-toggle-btn"
+							type="button"
+							aria-controls="doc-outline-sidebar"
+							aria-expanded="true"
+							title="Toggle document outline"
+							class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-200/80 hover:text-slate-950 transition-colors cursor-pointer"
 						>
-							{tag}
-						</a>
-					))}
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								viewBox="0 0 20 20"
+								fill="currentColor"
+								class="w-4 h-4 shrink-0"
+								aria-hidden="true"
+							>
+								<path
+									fill-rule="evenodd"
+									d="M2 4.75A.75.75 0 012.75 4h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 4.75zm0 5A.75.75 0 012.75 9h9.5a.75.75 0 010 1.5h-9.5A.75.75 0 012 9.75zm0 5a.75.75 0 01.75-.75h12.5a.75.75 0 010 1.5H2.75a.75.75 0 01-.75-.75z"
+									clip-rule="evenodd"
+								/>
+							</svg>
+							<span>Outline</span>
+						</button>
+						<span class="h-4 w-px bg-slate-300" aria-hidden="true"></span>
+					</>
+				)}
+
+				<a
+					href={backHref}
+					class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-700 hover:text-slate-950 transition-colors truncate"
+				>
+					<span aria-hidden="true">&larr;</span>
+					<span>{backLabel}</span>
+				</a>
+			</div>
+
+			<span class="hidden md:block text-xs font-medium text-slate-400 truncate max-w-xs">
+				{title}
+			</span>
+		</div>
+	</div>
+
+	<!-- Mobile Backdrop for Outline Drawer -->
+	{hasOutline && (
+		<div
+			id="outline-backdrop"
+			class="fixed inset-0 z-30 bg-slate-950/30 backdrop-blur-[1px] hidden lg:hidden"
+			aria-hidden="true"
+		></div>
+	)}
+
+	<!-- Page Body: Collapsible Left Outline + Centered Article -->
+	<div class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 flex items-start gap-0 lg:gap-10">
+		{hasOutline && (
+			<aside
+				id="doc-outline-sidebar"
+				aria-label="Document outline"
+				data-desktop-open="true"
+				class="fixed lg:sticky top-[6.75rem] lg:top-32 left-0 z-40 lg:z-20 h-[calc(100vh-6.75rem)] lg:h-auto lg:max-h-[calc(100vh-9rem)] w-72 lg:w-64 shrink-0 overflow-y-auto bg-white lg:bg-transparent border-r lg:border-r-0 border-slate-200 p-5 lg:p-0 lg:py-10 shadow-xl lg:shadow-none -translate-x-full lg:translate-x-0 transition-transform duration-200"
+			>
+				<div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-200">
+					<span class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+						Outline
+					</span>
+					<button
+						id="outline-close-btn"
+						type="button"
+						title="Collapse outline"
+						aria-label="Collapse outline"
+						class="rounded-md p-1 text-slate-400 hover:bg-slate-200/70 hover:text-slate-700 transition-colors cursor-pointer"
+					>
+						<svg
+							xmlns="http://www.w3.org/2000/svg"
+							viewBox="0 0 20 20"
+							fill="currentColor"
+							class="w-4 h-4"
+							aria-hidden="true"
+						>
+							<path
+								fill-rule="evenodd"
+								d="M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z"
+								clip-rule="evenodd"
+							/>
+						</svg>
+					</button>
 				</div>
+
+				<nav>
+					<ul class="space-y-0.5 text-sm">
+						<li>
+							<a
+								href="#project-top"
+								data-outline-link="project-top"
+								class="block rounded-r-md border-l-2 border-transparent py-1.5 pl-3 pr-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100/80 transition-colors"
+							>
+								Overview / Top
+							</a>
+						</li>
+						{outlineHeadings.map((heading) => (
+							<li>
+								<a
+									href={`#${heading.slug}`}
+									data-outline-link={heading.slug}
+									class:list={[
+										'block rounded-r-md border-l-2 border-transparent py-1.5 pr-2 transition-colors leading-snug',
+										heading.depth === 2
+											? 'pl-3 text-slate-700 font-medium hover:text-slate-950 hover:bg-slate-100/80'
+											: 'pl-6 text-xs text-slate-500 hover:text-slate-900 hover:bg-slate-100/80',
+									]}
+								>
+									{heading.text}
+								</a>
+							</li>
+						))}
+					</ul>
+				</nav>
+			</aside>
+		)}
+
+		<!-- Main Project Content -->
+		<main id="project-top" class="flex-1 min-w-0 max-w-4xl mx-auto py-10 sm:py-14 scroll-mt-32">
+			<!-- Centered Project Title & Metadata -->
+			<header class="text-center max-w-2xl mx-auto">
+				{experience && (
+					<a
+						href={backHref}
+						class="inline-block rounded-full bg-slate-200/80 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-slate-700 hover:bg-slate-300/80 transition-colors"
+					>
+						{experience}
+					</a>
+				)}
+
+				<h1 class="mt-3 text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-slate-950">
+					{title}
+				</h1>
+
+				{date && (
+					<p class="mt-3 text-base text-slate-500 font-medium">
+						{date}
+					</p>
+				)}
+
+				{tags.length > 0 && (
+					<div class="mt-4 flex flex-wrap justify-center gap-2">
+						{tags.map((tag) => (
+							<a
+								href={`/projects?tag=${encodeURIComponent(tag)}`}
+								title={`View all ${tag} projects`}
+								class="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-slate-900 hover:bg-slate-900 hover:text-white"
+							>
+								{tag}
+							</a>
+						))}
+					</div>
+				)}
+			</header>
+
+			<!-- Centered Hero Image -->
+			{heroImage && (
+				<figure class="mt-8 sm:mt-10">
+					<div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+						<img
+							src={heroImage}
+							alt={heroAlt}
+							class="w-full max-h-[520px] object-cover mx-auto"
+						/>
+					</div>
+				</figure>
 			)}
-		</header>
 
-		<!-- Centered Hero Image -->
-		 <!-- Personally I think this is unnecessary, but maybe useful on certain projects -->
-		<!-- {heroImage && (
-			<figure class="mt-8 sm:mt-10">
-				<div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-					<img
-						src={heroImage}
-						alt={heroAlt}
-						class="w-full max-h-[520px] object-cover mx-auto"
-					/>
-				</div>
-			</figure>
-		)} -->
-
-		<!-- Markdown Content Body (Text & Inline Images) -->
-		<article class="project-prose mt-10 sm:mt-12">
-			<slot />
-		</article>
-	</main>
+			<!-- Markdown Content Body (Text & Inline Images) -->
+			<article class="project-prose mt-10 sm:mt-12">
+				<slot />
+			</article>
+		</main>
+	</div>
 
 	<Footer />
 </Layout>
+
+<style is:global>
+	/* Offset anchor jumps so headings don't sit behind the sticky Header + Sub-bar */
+	.project-prose h2,
+	.project-prose h3,
+	.project-prose h4 {
+		scroll-margin-top: 8rem;
+	}
+</style>
+
+<script>
+	const sidebar = document.getElementById('doc-outline-sidebar');
+	const toggleBtn = document.getElementById('outline-toggle-btn');
+	const closeBtn = document.getElementById('outline-close-btn');
+	const backdrop = document.getElementById('outline-backdrop');
+	const outlineLinks = Array.from(
+		document.querySelectorAll<HTMLAnchorElement>('[data-outline-link]')
+	);
+
+	if (sidebar && toggleBtn) {
+		const isDesktop = () => window.matchMedia('(min-width: 1024px)').matches;
+		let desktopOpen = true;
+		let mobileOpen = false;
+
+		function renderSidebarState() {
+			if (isDesktop()) {
+				// Desktop: collapse completely out of layout flow when closed
+				sidebar!.classList.toggle('lg:hidden', !desktopOpen);
+				sidebar!.classList.remove('translate-x-0');
+				sidebar!.classList.add('-translate-x-full', 'lg:translate-x-0');
+				backdrop?.classList.add('hidden');
+				toggleBtn!.setAttribute('aria-expanded', String(desktopOpen));
+			} else {
+				// Mobile: slide-over drawer
+				sidebar!.classList.remove('lg:hidden');
+				sidebar!.classList.toggle('translate-x-0', mobileOpen);
+				sidebar!.classList.toggle('-translate-x-full', !mobileOpen);
+				backdrop?.classList.toggle('hidden', !mobileOpen);
+				toggleBtn!.setAttribute('aria-expanded', String(mobileOpen));
+			}
+		}
+
+		toggleBtn.addEventListener('click', () => {
+			if (isDesktop()) {
+				desktopOpen = !desktopOpen;
+			} else {
+				mobileOpen = !mobileOpen;
+			}
+			renderSidebarState();
+		});
+
+		closeBtn?.addEventListener('click', () => {
+			if (isDesktop()) {
+				desktopOpen = false;
+			} else {
+				mobileOpen = false;
+			}
+			renderSidebarState();
+		});
+
+		backdrop?.addEventListener('click', () => {
+			mobileOpen = false;
+			renderSidebarState();
+		});
+
+		// Close mobile drawer automatically after clicking a heading link
+		outlineLinks.forEach((link) => {
+			link.addEventListener('click', () => {
+				if (!isDesktop() && mobileOpen) {
+					mobileOpen = false;
+					renderSidebarState();
+				}
+			});
+		});
+
+		window.addEventListener('resize', renderSidebarState);
+		renderSidebarState();
+
+		// Scroll-spy: highlight the heading currently in view (Google Docs style)
+		const headingTargets = outlineLinks
+			.map((link) => {
+				const id = link.dataset.outlineLink;
+				return id ? document.getElementById(id) : null;
+			})
+			.filter((el): el is HTMLElement => el !== null);
+
+		const ACTIVE_LINK_CLASSES = ['border-blue-600', 'text-blue-700', 'bg-blue-50/70', 'font-semibold'];
+
+		function setActiveLink(activeId: string) {
+			outlineLinks.forEach((link) => {
+				const isMatch = link.dataset.outlineLink === activeId;
+				if (isMatch) {
+					link.classList.remove('border-transparent');
+					link.classList.add(...ACTIVE_LINK_CLASSES);
+				} else {
+					link.classList.remove(...ACTIVE_LINK_CLASSES);
+					link.classList.add('border-transparent');
+				}
+			});
+		}
+
+		if (headingTargets.length > 0) {
+			const observer = new IntersectionObserver(
+				(entries) => {
+					const visible = entries
+						.filter((entry) => entry.isIntersecting)
+						.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+
+					if (visible.length > 0 && visible[0].target.id) {
+						setActiveLink(visible[0].target.id);
+					}
+				},
+				{
+					rootMargin: '-120px 0px -65% 0px',
+					threshold: 0,
+				}
+			);
+
+			headingTargets.forEach((target) => observer.observe(target));
+			setActiveLink(headingTargets[0].id);
+		}
+	}
+</script>

@@ -18,6 +18,23 @@
 }
 
 /* Markdown prose styles for individual project pages (no extra Tailwind plugin required) */
+.project-prose figure {
+  margin: 2rem auto;
+  text-align: center;
+}
+
+.project-prose figure img {
+  margin: 0 auto;
+}
+
+.project-prose figcaption {
+  margin-top: 0.65rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: #64748b;
+  font-style: italic;
+}
+
 .project-prose {
   color: #334155;
   font-size: 1.0625rem;
