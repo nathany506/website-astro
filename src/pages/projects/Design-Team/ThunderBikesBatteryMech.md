@@ -1,5 +1,5 @@
 ---
-layout: ../../layouts/ProjectLayout.astro
+layout: ../../../layouts/ProjectLayout.astro
 title: "Design Team Project 1 (Template)"
 date: "Sep 2024 – Apr 2025"
 experience: "Design Team"

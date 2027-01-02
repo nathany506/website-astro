@@ -46,7 +46,7 @@ const tags = data.tags ?? [];
 
 // Astro automatically passes Markdown headings (h2, h3, etc.) to layout components
 const outlineHeadings = (Astro.props.headings ?? []).filter(
-	(h) => h.depth >= 2 && h.depth <= 3
+	(h) => h.depth >= 2 && h.depth <= 4
 );
 const hasOutline = outlineHeadings.length > 0;
 
@@ -141,7 +141,7 @@ const backLabel = experience
 				id="doc-outline-sidebar"
 				aria-label="Document outline"
 				data-desktop-open="true"
-				class="fixed lg:sticky top-[6.75rem] lg:top-32 left-0 z-40 lg:z-20 h-[calc(100vh-6.75rem)] lg:h-auto lg:max-h-[calc(100vh-9rem)] w-72 lg:w-64 shrink-0 overflow-y-auto bg-white lg:bg-transparent border-r lg:border-r-0 border-slate-200 p-5 lg:p-0 lg:py-10 shadow-xl lg:shadow-none -translate-x-full lg:translate-x-0 transition-transform duration-200"
+				class="fixed lg:sticky top-27 lg:top-32 left-0 z-40 lg:z-20 h-[calc(100vh-6.75rem)] lg:h-auto lg:max-h-[calc(100vh-9rem)] w-72 lg:w-64 shrink-0 overflow-y-auto bg-white lg:bg-transparent border-r lg:border-r-0 border-slate-200 p-5 lg:p-0 lg:py-10 shadow-xl lg:shadow-none -translate-x-full lg:translate-x-0 transition-transform duration-200"
 			>
 				<div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-200">
 					<span class="text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -190,7 +190,10 @@ const backLabel = experience
 										'block rounded-r-md border-l-2 border-transparent py-1.5 pr-2 transition-colors leading-snug',
 										heading.depth === 2
 											? 'pl-3 text-slate-700 font-medium hover:text-slate-950 hover:bg-slate-100/80'
-											: 'pl-6 text-xs text-slate-500 hover:text-slate-900 hover:bg-slate-100/80',
+											: heading.depth === 3
+												? 'pl-6 text-xs text-slate-500 hover:text-slate-900 hover:bg-slate-100/80'
+												: 'pl-9 text-xs text-slate-400 hover:text-slate-900 hover:bg-slate-100/80',
+
 									]}
 								>
 									{heading.text}
@@ -240,8 +243,8 @@ const backLabel = experience
 				)}
 			</header>
 
-			<!-- Centered Hero Image -->
-			{heroImage && (
+			<!-- Centered Hero Image Personally I don't want this here-->
+			<!-- {heroImage && (
 				<figure class="mt-8 sm:mt-10">
 					<div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
 						<img
@@ -251,7 +254,7 @@ const backLabel = experience
 						/>
 					</div>
 				</figure>
-			)}
+			)} -->
 
 			<!-- Markdown Content Body (Text & Inline Images) -->
 			<article class="project-prose mt-10 sm:mt-12">

@@ -1,5 +1,5 @@
 ---
-layout: ../../layouts/ProjectLayout.astro
+layout: ../../../layouts/ProjectLayout.astro
 title: "Design Team Project 2 (Template)"
 date: "Sep 2025 – Apr 2026"
 experience: "Design Team"
@@ -7,7 +7,7 @@ summary: "Showcase an electrical or multidisciplinary subsystem built with your 
 heroImage: "/images/project-elec.svg"
 heroAlt: "Design team electrical project preview image"
 tags: ["Electrical", "PCB", "Embedded"]
-order: 2
+order: 3
 ---
 
 ## Overview

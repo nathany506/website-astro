@@ -1,5 +1,5 @@
 ---
-layout: ../../layouts/ProjectLayout.astro
+layout: ../../../layouts/ProjectLayout.astro
 title: "Academic Project 1 (Template)"
 date: "Jan 2025 – Apr 2025"
 experience: "Academic"
@@ -7,10 +7,13 @@ summary: "Summarize a standout engineering course project, lab build, or capston
 heroImage: "/images/project-other.svg"
 heroAlt: "Academic project preview image"
 tags: ["Mechanical", "Electrical", "Controls"]
-order: 1
+order: 3
 ---
 
 ## Overview
+
+CPEN 312 Calculator made in assembly... Also other CPEN 312 labs?
+CPEN 312 Calculator made in assembly... Also other CPEN 312 labs?
 
 Outline the course challenge, design criteria, and constraints your team worked within.
 

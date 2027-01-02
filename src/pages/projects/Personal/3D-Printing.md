@@ -1,5 +1,5 @@
 ---
-layout: ../../layouts/ProjectLayout.astro
+layout: ../../../layouts/ProjectLayout.astro
 title: "Personal Project 1 (Template)"
 date: "Summer 2025"
 experience: "Personal"
@@ -7,7 +7,7 @@ summary: "Share an independent build you took from idea to working prototype—c
 heroImage: "/images/project-comp.svg"
 heroAlt: "Personal project preview image"
 tags: ["Computer", "Embedded", "3D Printing"]
-order: 1
+order: 5
 ---
 
 ## Overview
